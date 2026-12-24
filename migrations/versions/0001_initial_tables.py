@@ -9,6 +9,7 @@ from typing import Sequence, Union
 
 import sqlalchemy as sa
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 revision: str = "0001"
 down_revision: Union[str, None] = None
@@ -27,8 +28,13 @@ def upgrade() -> None:
     )
     op.create_index(op.f("ix_users_email"), "users", ["email"])
 
-    sharepermission = sa.Enum("view", "edit", name="sharepermission")
-    sharepermission.create(op.get_bind(), checkfirst=True)
+    sharepermission = postgresql.ENUM(
+        "view", "edit", name="sharepermission", create_type=False
+    )
+    op.execute(
+        "DO $$ BEGIN CREATE TYPE sharepermission AS ENUM ('view', 'edit'); "
+        "EXCEPTION WHEN duplicate_object THEN NULL; END $$;"
+    )
 
     op.create_table(
         "documents",

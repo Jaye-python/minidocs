@@ -24,11 +24,12 @@ ALLOWED_EXTENSIONS = {".txt", ".md"}
 
 
 def _document_out(doc: Document, role: str) -> DocumentOut:
+    role_label = {"owner": "owner", "edit": "editor", "view": "viewer"}.get(role, role)
     return DocumentOut(
         id=doc.id,
         title=doc.title,
         content_html=doc.content_html,
-        role=role,
+        role=role_label,
         owner_email=doc.owner.email,
         updated_at=doc.updated_at,
     )
@@ -48,7 +49,7 @@ def _load_document_or_404(db: Session, user: User, document_id: int) -> tuple[Do
     if doc is None:
         raise HTTPException(status_code=404, detail="Document not found")
     role = get_role(doc, user)
-    if role is None:
+    if role is None or role not in ("owner", "edit", "view"):
         # Hide existence of documents the user cannot access.
         raise HTTPException(status_code=404, detail="Document not found")
     return doc, role
@@ -107,7 +108,7 @@ def update_document(
     db: Session = Depends(get_db),
 ) -> DocumentOut:
     doc, role = _load_document_or_404(db, current_user, document_id)
-    if role == "viewer":
+    if role == "view":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You only have view access to this document",
