@@ -21,6 +21,9 @@ per-user document sharing, persisted in PostgreSQL.
   grantee's "Shared with you" section with a `can view`/`can edit` badge. Viewers
   get a read-only editor; editors may change content and title but cannot delete the
   document or manage its shares.
+
+  To try Sharing: sign in as alice, open one of your documents, share it with bob@example.com as "Can edit", then sign out and sign in as bob (demo1234) to see and edit it. Switch the grant to "Can view" as alice and bob's editor becomes read-only.
+  
 - **Auth** - real login with bcrypt-hashed passwords and signed JWT bearer tokens
   (24h expiry). There is no registration flow; two demo users are seeded
   idempotently at backend startup:
@@ -74,6 +77,10 @@ Prerequisites: Python 3.12, Node 22, a local PostgreSQL server running on
    ```
 
    On startup the app seeds `alice` and `bob` automatically (idempotent).
+
+   open http://localhost:5173 and sign in as alice@example.com / demo1234 (or bob@example.com / demo1234). The Vite dev server proxies /api/* to port 8000, so both servers must be running.
+
+
 
 4. **Install and run the frontend** (from `frontend/`):
 
